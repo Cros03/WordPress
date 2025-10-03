@@ -42,7 +42,6 @@ if ( apply_filters( 'astra_header_profile_gmpg_link', true ) ) {
 	title="<?php echo esc_attr( astra_default_strings( 'string-header-skip-link', false ) ); ?>">
 		<?php echo esc_html( astra_default_strings( 'string-header-skip-link', false ) ); ?>
 </a>
-
 <div
 <?php
 	echo wp_kses_post(
@@ -54,6 +53,7 @@ if ( apply_filters( 'astra_header_profile_gmpg_link', true ) ) {
 			)
 		)
 	);
+	
 	?>
 >
 	<?php
@@ -62,7 +62,7 @@ if ( apply_filters( 'astra_header_profile_gmpg_link', true ) ) {
 	astra_header();
 
 	astra_header_after();
-
+	
 	astra_content_before();
 	?>
 	<div id="content" class="site-content">
