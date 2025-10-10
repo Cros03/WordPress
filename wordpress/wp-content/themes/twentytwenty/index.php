@@ -20,16 +20,13 @@ get_header();
 <main id="site-content">
 
 	<?php
-
+	// Khởi tạo biến
 	$archive_title    = '';
 	$archive_subtitle = '';
-
+	
+	// Xử lý tiêu đề tìm kiếm
 	if ( is_search() ) {
-		/**
-		 * @global WP_Query $wp_query WordPress Query object.
-		 */
 		global $wp_query;
-
 		$archive_title = sprintf(
 			'%1$s %2$s',
 			'<span class="color-accent">' . __( 'Search:', 'twentytwenty' ) . '</span>',
@@ -38,7 +35,6 @@ get_header();
 
 		if ( $wp_query->found_posts ) {
 			$archive_subtitle = sprintf(
-				/* translators: %s: Number of search results. */
 				_n(
 					'We found %s result for your search.',
 					'We found %s results for your search.',
@@ -57,59 +53,94 @@ get_header();
 		$archive_subtitle = get_the_archive_description();
 	}
 
+	// Hiển thị header tìm kiếm nếu có
 	if ( $archive_title || $archive_subtitle ) {
 		?>
-
-		<header class="archive-header has-text-align-center header-footer-group">
-
+		<header class="archive-header has-text-align-center header-footer-group" style="padding: 40px 20px; background: #fff;">
 			<div class="archive-header-inner section-inner medium">
-
 				<?php if ( $archive_title ) { ?>
-					<h1 class="archive-title"><?php echo wp_kses_post( $archive_title ); ?></h1>
+					<h1 class="archive-title" style="margin-bottom: 20px;"><?php echo wp_kses_post( $archive_title ); ?></h1>
 				<?php } ?>
 
 				<?php if ( $archive_subtitle ) { ?>
-					<div class="archive-subtitle section-inner thin max-percentage intro-text"><?php echo wp_kses_post( wpautop( $archive_subtitle ) ); ?></div>
+					<div class="archive-subtitle section-inner thin max-percentage intro-text" style="color: #666; margin-bottom: 30px;"><?php echo wp_kses_post( wpautop( $archive_subtitle ) ); ?></div>
 				<?php } ?>
 
+				<?php 
+				// Hiển thị form tìm kiếm nếu không có kết quả
+				if ( is_search() && ! have_posts() ) { 
+					?>
+					<div class="search-form-wrapper" style="max-width: 600px; margin: 0 auto; background: #f5f5f5; padding: 40px 30px; border-radius: 5px;">
+						<?php get_search_form(); ?>
+					</div>
+					<?php
+				}
+				?>
 			</div><!-- .archive-header-inner -->
-
 		</header><!-- .archive-header -->
-
-		<?php
-	}
-
-	if ( have_posts() ) {
-		echo '<div class="post-row" style="display:block;">';
-		while ( have_posts() ) {
-			the_post();
-			get_template_part( 'template-parts/content', get_post_type() );
-		}
-		echo '</div>';
-	} elseif ( is_search() ) {
-		?>
-
-		<div class="no-search-results-form section-inner thin">
-
-			<?php
-			get_search_form(
-				array(
-					'aria_label' => __( 'search again', 'twentytwenty' ),
-				)
-			);
-			?>
-
-		</div><!-- .no-search-results -->
-
 		<?php
 	}
 	?>
 
-	<?php get_template_part( 'template-parts/pagination' ); ?>
+	<div class="main-layout" style="display: flex; gap: 20px; max-width: 1200px; margin: 0 auto; padding: 20px 0;">
 
+		<!-- Archive Section (Left Sidebar) -->
+		<aside class="archive-area" style="flex: 0 0 200px;">
+			<div class="archive-widget">
+				<h3><?php _e('Archive', 'twentytwenty'); ?></h3>
+				<!-- Widget lưu trữ theo tháng/năm -->
+				<?php wp_get_archives( array( 'type' => 'monthly', 'limit' => 12 ) ); ?>
+	</div>
+		</aside>
+
+		<!-- Content Section (Middle) -->
+		<div class="content-area" style="flex: 1;">
+			<div class="post-row">
+				<?php
+				if ( have_posts() ) {
+					while ( have_posts() ) {
+						the_post();
+						get_template_part( 'template-parts/content', get_post_type() );
+					}
+				}
+				?>
+			</div>
+			<?php get_template_part( 'template-parts/pagination' ); ?>
+		</div><!-- .content-area -->
+
+		<!-- Comments Section (Right Sidebar) -->
+		<aside class="comments-area" style="flex: 0 0 200px;">
+			<div class="comments-widget">
+				<h3><?php _e('Recent Comments', 'twentytwenty'); ?></h3>
+				<?php
+				// Hiển thị bình luận gần đây
+				$recent_comments = get_comments( array(
+					'number' => 6,
+					'status' => 'approve'
+				) );
+
+				if ( $recent_comments ) {
+					echo '<ul class="recent-comments-list">';
+					foreach ( $recent_comments as $comment ) {
+						echo '<li>';
+						echo '<a href="' . get_comment_link( $comment ) . '">';
+						echo get_avatar( $comment, 32 );
+						echo '<span>' . get_comment_author( $comment ) . '</span>';
+						echo '</a>';
+						echo '</li>';
+					}
+					echo '</ul>';
+				}
+				?>
+			</div>
+		</aside>
+
+	</div><!-- .main-layout -->
 </main><!-- #site-content -->
 
 <?php get_template_part( 'template-parts/footer-menus-widgets' ); ?>
+<?php get_footer(); ?>
+</main><!-- #site-content -->
 
-<?php
-get_footer();
+<?php get_template_part( 'template-parts/footer-menus-widgets' ); ?>
+<?php get_footer(); ?>
